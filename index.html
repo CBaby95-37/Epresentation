@@ -15,7 +15,6 @@
       color: #fff;
     }
 
-    /* Continuous Background Video */
     #bg-video {
       position: fixed;
       inset: 0;
@@ -23,16 +22,6 @@
       height: 100vh;
       object-fit: cover;
       z-index: 1;
-    }
-
-    .background-fallback {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      background:
-        radial-gradient(circle at 20% 20%, rgba(44, 86, 150, 0.55), transparent 40%),
-        radial-gradient(circle at 80% 70%, rgba(115, 62, 142, 0.45), transparent 42%),
-        linear-gradient(135deg, #10243d, #090c16 70%);
     }
 
     /* Subtle dark tint so text is easy to read */
@@ -141,34 +130,20 @@
 
     .controls button:hover { opacity: 0.7; }
 
-    .open-video {
-      position: fixed;
-      left: 24px;
-      bottom: 20px;
-      z-index: 4;
-      color: #fff;
-      text-decoration: none;
-      background: rgba(0, 0, 0, 0.45);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      padding: 9px 14px;
-      border-radius: 999px;
-      backdrop-filter: blur(6px);
-      font-size: 0.9rem;
-    }
-
-    .open-video:hover { background: rgba(0, 0, 0, 0.65); }
   </style>
 </head>
 <body translate="no">
 
-  <div class="background-fallback" aria-hidden="true"></div>
-  <a
-    class="open-video"
-    href="https://1drv.ms/v/c/b1741bf7e27259e2/IQDZyKJhA5sfT7n4GOPl3TLAATgyjP1WzGSg2tsbg48XiGY"
-    target="_blank"
-    rel="noopener noreferrer">
-    Abrir video
-  </a>
+  <video
+    id="bg-video"
+    src="https://uc54282dbdcdfab7f522776b9226.dl.dropboxusercontent.com/cd/0/inline/DNHGxBM78IZr0Gb3QcclC5_E7Tlf6MBW4sq0iuZgZSb8yBPgvLEqlZ99iwo5n4oNCNjmEpavG6qV4zj6SeRNXKuKofMctXl9ALTma6RlzxMW1lqSRO7S_DgYikCQLwgkBnj3Mf3BGU4OtYLFKNnN5JGG/file"
+    autoplay
+    loop
+    muted
+    playsinline
+    preload="metadata"
+    aria-hidden="true">
+  </video>
   <div class="tint"></div>
 
   <!-- SLIDE 1 -->
@@ -268,10 +243,6 @@
     document.getElementById('prev').addEventListener('click', (e) => {
       e.stopPropagation();
       showSlide(current - 1);
-    });
-
-    document.querySelector('.open-video').addEventListener('click', (e) => {
-      e.stopPropagation();
     });
 
     document.addEventListener('click', () => showSlide(current + 1));
