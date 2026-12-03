@@ -16,16 +16,23 @@
     }
 
     /* Continuous Background Video */
-    #bg-video,
-    #bg-frame {
+    #bg-video {
       position: fixed;
       inset: 0;
       width: 100vw;
       height: 100vh;
       object-fit: cover;
       z-index: 1;
-      border: 0;
-      pointer-events: none;
+    }
+
+    .background-fallback {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(44, 86, 150, 0.55), transparent 40%),
+        radial-gradient(circle at 80% 70%, rgba(115, 62, 142, 0.45), transparent 42%),
+        linear-gradient(135deg, #10243d, #090c16 70%);
     }
 
     /* Subtle dark tint so text is easy to read */
@@ -133,17 +140,35 @@
     }
 
     .controls button:hover { opacity: 0.7; }
+
+    .open-video {
+      position: fixed;
+      left: 24px;
+      bottom: 20px;
+      z-index: 4;
+      color: #fff;
+      text-decoration: none;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 9px 14px;
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
+      font-size: 0.9rem;
+    }
+
+    .open-video:hover { background: rgba(0, 0, 0, 0.65); }
   </style>
 </head>
 <body translate="no">
 
-  <iframe
-    id="bg-frame"
-    src="https://1drv.ms/v/c/b1741bf7e27259e2/IQDZyKJhA5sfT7n4GOPl3TLAATgyjP1WzGSg2tsbg48XiGY"
-    title="Video de fondo"
-    allow="autoplay; fullscreen"
-    allowfullscreen>
-  </iframe>
+  <div class="background-fallback" aria-hidden="true"></div>
+  <a
+    class="open-video"
+    href="https://1drv.ms/v/c/b1741bf7e27259e2/IQDZyKJhA5sfT7n4GOPl3TLAATgyjP1WzGSg2tsbg48XiGY"
+    target="_blank"
+    rel="noopener noreferrer">
+    Abrir video
+  </a>
   <div class="tint"></div>
 
   <!-- SLIDE 1 -->
@@ -156,7 +181,6 @@
   <section class="slide slide-content">
     <h1>¿Cuándo nace?</h1>
     <div class="image-wrapper">
-      <img class="slide-img" src="2.png" alt="Slide 2" onerror="this.style.display='none'">
     </div>
   </section>
 
@@ -172,7 +196,6 @@
   <section class="slide slide-content">
     <h1>¿Cómo era de niño?</h1>
     <div class="image-wrapper">
-      <img class="slide-img" src="4.png" alt="Slide 4" onerror="this.style.display='none'">
     </div>
   </section>
 
@@ -188,7 +211,6 @@
   <section class="slide slide-content">
     <h1>¿Cuál fue mi juguete favorito de tu niñez?</h1>
     <div class="image-wrapper">
-      <img class="slide-img" src="6.png" alt="Slide 6" onerror="this.style.display='none'">
     </div>
   </section>
 
@@ -196,7 +218,6 @@
   <section class="slide slide-content">
     <h1>¿Quién fue mi mejor amigo de la infancia?</h1>
     <div class="image-wrapper">
-      <img class="slide-img" src="7.png" alt="Slide 7" onerror="this.style.display='none'">
     </div>
   </section>
 
@@ -204,7 +225,6 @@
   <section class="slide slide-content">
     <h1>¿Adónde iba?</h1>
     <div class="image-wrapper">
-      <img class="slide-img" src="8.png" alt="Slide 8" onerror="this.style.display='none'">
     </div>
   </section>
 
@@ -212,7 +232,6 @@
   <section class="slide slide-content">
     <h1>¿Cuál era mi programa favorito?</h1>
     <div class="image-wrapper">
-      <img class="slide-img" src="9.png" alt="Slide 9" onerror="this.style.display='none'">
     </div>
   </section>
 
@@ -220,7 +239,6 @@
   <section class="slide slide-content">
     <h1>¿Cuál era mi comida y bebida favoritos?</h1>
     <div class="image-wrapper">
-      <img class="slide-img" src="10.png" alt="Slide 10" onerror="this.style.display='none'">
     </div>
   </section>
 
@@ -250,6 +268,10 @@
     document.getElementById('prev').addEventListener('click', (e) => {
       e.stopPropagation();
       showSlide(current - 1);
+    });
+
+    document.querySelector('.open-video').addEventListener('click', (e) => {
+      e.stopPropagation();
     });
 
     document.addEventListener('click', () => showSlide(current + 1));
