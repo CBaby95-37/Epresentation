@@ -32,11 +32,32 @@
       z-index: 2;
     }
 
+    #video-blackout {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    body.reveal-video #video-blackout {
+      animation: revealVideo 2.4s ease-out forwards;
+    }
+
+    #green-flash {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      background: rgba(0, 255, 0, 0.65);
+      opacity: 0;
+      pointer-events: none;
+    }
+
     /* Base Slide Styling */
     .slide {
       position: fixed;
       inset: 0;
-      z-index: 3;
+      z-index: 4;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -71,6 +92,53 @@
       font-weight: 500;
       opacity: 0.95;
       text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
+    }
+
+    .slide-intro {
+      justify-content: center;
+    }
+
+    .slide-intro p {
+      font-size: clamp(1.25rem, 2.4vw, 2rem);
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
+      animation: clickFlash 1.4s ease-in-out infinite;
+    }
+
+    .slide-title.intro-animate h1 {
+      animation: titleReveal 2.4s ease-out both;
+    }
+
+    .slide-title.intro-animate p {
+      animation: subtitleStomp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 2s both;
+    }
+
+    @keyframes titleReveal {
+      0% { opacity: 0; transform: scale(0.03) rotate(-2deg) translateX(-5px); }
+      15% { opacity: 0.12; transform: scale(0.1) rotate(2deg) translateX(4px); }
+      30% { opacity: 0.3; transform: scale(0.3) rotate(-2deg) translateX(-4px); }
+      45% { opacity: 0.5; transform: scale(0.55) rotate(1.8deg) translateX(4px); }
+      60% { opacity: 0.7; transform: scale(0.8) rotate(-1.5deg) translateX(-3px); }
+      75% { opacity: 0.88; transform: scale(1) rotate(1.4deg) translateX(3px); }
+      88% { opacity: 0.96; transform: scale(1.04) rotate(-1deg) translateX(-2px); }
+      100% { opacity: 1; transform: scale(1) rotate(0) translateX(0); }
+    }
+
+    @keyframes revealVideo {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+
+    @keyframes clickFlash {
+      0%, 100% { opacity: 0.2; }
+      50% { opacity: 1; }
+    }
+
+    @keyframes subtitleStomp {
+      0% { opacity: 0; transform: translateY(-80vh) scale(1.3); }
+      65% { opacity: 1; transform: translateY(12px) scale(0.92); }
+      80% { transform: translateY(-6px) scale(1.04); }
+      92% { transform: translateY(2px) scale(0.99); }
+      100% { opacity: 0.95; transform: translateY(0) scale(1); }
     }
 
     /* Slides 2+: Title at Top + Centered Image Below */
@@ -108,7 +176,7 @@
       position: fixed;
       bottom: 20px;
       right: 24px;
-      z-index: 4;
+      z-index: 5;
       display: flex;
       align-items: center;
       gap: 12px;
@@ -137,7 +205,6 @@
   <video
     id="bg-video"
     src="https://uc54282dbdcdfab7f522776b9226.dl.dropboxusercontent.com/cd/0/inline/DNHGxBM78IZr0Gb3QcclC5_E7Tlf6MBW4sq0iuZgZSb8yBPgvLEqlZ99iwo5n4oNCNjmEpavG6qV4zj6SeRNXKuKofMctXl9ALTma6RlzxMW1lqSRO7S_DgYikCQLwgkBnj3Mf3BGU4OtYLFKNnN5JGG/file"
-    autoplay
     loop
     muted
     playsinline
@@ -145,9 +212,16 @@
     aria-hidden="true">
   </video>
   <div class="tint"></div>
+  <div id="video-blackout"></div>
+  <div id="green-flash"></div>
+
+  <!-- SLIDE 0 -->
+  <section class="slide slide-intro active">
+    <p>Click to Begin</p>
+  </section>
 
   <!-- SLIDE 1 -->
-  <section class="slide slide-title active">
+  <section class="slide slide-title">
     <h1>Cuando era niño</h1>
     <p>Theodore Garcia</p>
   </section>
@@ -219,20 +293,58 @@
 
   <div class="controls">
     <button id="prev" title="Anterior">◀</button>
-    <span id="counter">1 / 10</span>
+    <span id="counter">0 / 10</span>
     <button id="next" title="Siguiente">▶</button>
   </div>
 
   <script>
     const slides = document.querySelectorAll('.slide');
     const counter = document.getElementById('counter');
+    const video = document.getElementById('bg-video');
+    const greenFlash = document.getElementById('green-flash');
     let current = 0;
+    let lastResetKeyTime = null;
 
     function showSlide(index) {
+      const next = Math.max(0, Math.min(index, slides.length - 1));
+      if (next === current) return;
+      if (next > current) {
+        greenFlash.getAnimations().forEach(animation => animation.cancel());
+        greenFlash.animate([
+          { opacity: 0, offset: 0 },
+          { opacity: 0.75, offset: 0.12 },
+          { opacity: 0, offset: 0.28 },
+          { opacity: 0, offset: 0.48 },
+          { opacity: 0.75, offset: 0.6 },
+          { opacity: 0, offset: 0.76 },
+          { opacity: 0, offset: 1 }
+        ], { duration: 700, easing: 'ease-out' });
+      }
       slides[current].classList.remove('active');
-      current = (index + slides.length) % slides.length;
+      current = next;
       slides[current].classList.add('active');
-      counter.textContent = `${current + 1} / ${slides.length}`;
+      if (current === 0) {
+        document.body.classList.remove('reveal-video');
+        slides[1].classList.remove('intro-animate');
+        video.pause();
+      } else if (current === 1) {
+        slides[current].classList.add('intro-animate');
+        document.body.classList.add('reveal-video');
+        const playAttempt = video.play();
+        if (playAttempt) {
+          playAttempt.catch(error => console.error('Background video failed to play:', error));
+        }
+      }
+      counter.textContent = `${current} / ${slides.length - 1}`;
+    }
+
+    function resetPresentation() {
+      showSlide(0);
+      document.body.classList.remove('reveal-video');
+      slides[1].classList.remove('intro-animate');
+      video.pause();
+      if (video.readyState > 0) video.currentTime = 0;
+      greenFlash.getAnimations().forEach(animation => animation.cancel());
     }
 
     document.getElementById('next').addEventListener('click', (e) => {
@@ -249,6 +361,15 @@
     document.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowRight' || e.key === ' ') showSlide(current + 1);
       if (e.key === 'ArrowLeft') showSlide(current - 1);
+      if (e.key.toLowerCase() === 'r' && !e.repeat) {
+        const now = performance.now();
+        if (lastResetKeyTime !== null && now - lastResetKeyTime <= 500) {
+          lastResetKeyTime = null;
+          resetPresentation();
+        } else {
+          lastResetKeyTime = now;
+        }
+      }
       if (e.key.toLowerCase() === 'f') document.documentElement.requestFullscreen?.();
     });
 
