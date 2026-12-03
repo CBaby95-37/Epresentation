@@ -16,13 +16,16 @@
     }
 
     /* Continuous Background Video */
-    #bg-video {
+    #bg-video,
+    #bg-frame {
       position: fixed;
       inset: 0;
       width: 100vw;
       height: 100vh;
       object-fit: cover;
       z-index: 1;
+      border: 0;
+      pointer-events: none;
     }
 
     /* Subtle dark tint so text is easy to read */
@@ -134,7 +137,13 @@
 </head>
 <body translate="no">
 
-  <video id="bg-video" src="https://1drv.ms/v/c/b1741bf7e27259e2/IQDZyKJhA5sfT7n4GOPl3TLAATgyjP1WzGSg2tsbg48XiGY" autoplay loop muted playsinline></video>
+  <iframe
+    id="bg-frame"
+    src="https://1drv.ms/v/c/b1741bf7e27259e2/IQDZyKJhA5sfT7n4GOPl3TLAATgyjP1WzGSg2tsbg48XiGY"
+    title="Video de fondo"
+    allow="autoplay; fullscreen"
+    allowfullscreen>
+  </iframe>
   <div class="tint"></div>
 
   <!-- SLIDE 1 -->
@@ -224,7 +233,6 @@
   <script>
     const slides = document.querySelectorAll('.slide');
     const counter = document.getElementById('counter');
-    const video = document.getElementById('bg-video');
     let current = 0;
 
     function showSlide(index) {
@@ -251,9 +259,6 @@
       if (e.key.toLowerCase() === 'f') document.documentElement.requestFullscreen?.();
     });
 
-    document.addEventListener('click', () => {
-      if (video.paused) video.play();
-    }, { once: true });
   </script>
 </body>
 </html>
